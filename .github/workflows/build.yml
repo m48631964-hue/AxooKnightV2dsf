@@ -1,29 +1,17 @@
 name: build
-on: [push]
+on: [push, workflow_dispatch]
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
-- name: Unzip
-run: |
-unzip -o ".zip" -d project
-ls -la project
-- uses: actions/setup-java@v4
-with:
-distribution: temurin
-java-version: 21
-- uses: gradle/actions/setup-gradle@v4
-with:
-gradle-version: 9.2.1
-- name: Build
-run: |
-BUILD_DIR=(dirname "(find project -name "build.gradle" | head -n 1)")
-cd "$BUILD_DIR"
-gradle build
-mkdir -p "$GITHUB_WORKSPACE/out"
-cp build/libs/.jar "$GITHUB_WORKSPACE/out/"
-- uses: actions/upload-artifact@v4
-with:
-name: AxooKnightV2-jar
-path: out/.jar
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: unzip -o \*.zip -x .github/\*
+      - run: mvn -B package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TimeSword
+          path: target/TimeSword-1.0.jar
